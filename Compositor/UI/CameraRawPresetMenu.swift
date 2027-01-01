@@ -83,7 +83,7 @@ struct CameraRawPresetList: View {
                     .outlinedField(focused: newNameFocused)
                     .onSubmit(save)
                     .onChange(of: newName) { failure = nil }
-                Button("Save", action: save)
+                Button("Save".localized, action: save)
                     .disabled(CameraRawPresetStore.validName(newName) == nil)
                     .help("Save these settings as a preset")
             }
@@ -106,8 +106,8 @@ struct CameraRawPresetList: View {
             HStack(spacing: 10) {
                 Text("Delete “\(name)”?").lineLimit(1).truncationMode(.middle)
                 Spacer(minLength: 0)
-                Button("Cancel") { deleting = nil }
-                Button("Delete") { delete(name) }.foregroundStyle(.red)
+                Button("Cancel".localized) { deleting = nil }
+                Button("Delete".localized) { delete(name) }.foregroundStyle(.red)
             }
             .buttonStyle(.plain)
             .rowShape(highlighted: true)
@@ -126,10 +126,10 @@ struct CameraRawPresetList: View {
                 .accessibilityAddTraits(current == name ? .isSelected : [])
                 Group {
                     Button { rename(name) } label: { Image(systemName: "pencil").frame(width: 20, height: 20).contentShape(Rectangle()) }
-                        .help("Rename")
+                        .help("Rename".localized)
                         .accessibilityLabel("Rename \(name)")
                     Button { askToDelete(name) } label: { Image(systemName: "trash").frame(width: 20, height: 20).contentShape(Rectangle()) }
-                        .help("Delete")
+                        .help("Delete".localized)
                         .accessibilityLabel("Delete \(name)")
                 }
                 .foregroundStyle(.secondary)

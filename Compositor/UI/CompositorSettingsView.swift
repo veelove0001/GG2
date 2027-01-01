@@ -179,7 +179,7 @@ private struct FilterSettingsPage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 11) {
                 SettingsPageTitle(title: "Filters").overlay(alignment: .trailing) {
-                    Button("Show All") { settings.showAll() }
+                    Button("Show All".localized) { settings.showAll() }
                         .disabled(settings.hidden.isEmpty)
                 }
                 let shortcut = ShortcutSettings.shared.menu("f", modifiers: [.command])

@@ -129,8 +129,8 @@ struct ExportAsSheet: View {
                         .help(isGIFPreviewPlaying ? "Pause the animation preview." : "Play the animation preview.")
                         .accessibilityLabel(isGIFPreviewPlaying ? "Pause animation preview" : "Play animation preview")
                 }
-                Button("Fit") { zoom = nil }.disabled(zoom == nil)
-                    .help("Show the whole image (⌘0)")
+                Button("Fit".localized) { zoom = nil }.disabled(zoom == nil)
+                    .help("Show the whole image (⌘0)".localized)
                 Button { zoomBy(1) } label: { Image(systemName: "plus.magnifyingglass") }
                     .disabled(JPEGPreview.step(from: shownZoom, in: 1) == nil)
                     .help("Zoom in (⌘+), now \(percent). At 100% each pixel of the export is one pixel of the screen")
@@ -168,16 +168,16 @@ struct ExportAsSheet: View {
                 GridRow {
                     Text("Size")
                     HStack(spacing: 6) {
-                        sizeField(width, set: setWidth).help("Width in pixels; the height follows, keeping the proportions")
+                        sizeField(width, set: setWidth).help("Width in pixels; the height follows, keeping the proportions".localized)
                         Text("×").foregroundStyle(.secondary)
-                        sizeField(height, set: setHeight).help("Height in pixels; the width follows, keeping the proportions")
+                        sizeField(height, set: setHeight).help("Height in pixels; the width follows, keeping the proportions".localized)
                         Text("px").foregroundStyle(.secondary)
                         Menu("\(scalePercent)%") {
                             ForEach([25, 50, 75, 100, 200], id: \.self) { percent in
                                 Button("\(percent)%") { setScale(Double(percent) / 100) }
                             }
                         }
-                        .fixedSize().help("Scale the export: the document stays as it is")
+                        .fixedSize().help("Scale the export: the document stays as it is".localized)
                     }
                 }
                 }
@@ -203,7 +203,7 @@ struct ExportAsSheet: View {
                 if format == .mov {
                     GridRow {
                         Text("Quality")
-                        Picker("Quality", selection: $movieQuality) {
+                        Picker("Quality".localized, selection: $movieQuality) {
                             ForEach(MovieQuality.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                         }
                         .labelsHidden().fixedSize()
@@ -213,9 +213,9 @@ struct ExportAsSheet: View {
                 if format == .png, deepRaster != nil {
                     GridRow {
                         Text("Depth")
-                        Toggle("16 bits per channel", isOn: $sixteenBit)
+                        Toggle("16 bits per channel".localized, isOn: $sixteenBit)
                             .toggleStyle(.checkbox)
-                            .help("Keep the 16-bit layers' full precision, in a file about twice the size")
+                            .help("Keep the 16-bit layers' full precision, in a file about twice the size".localized)
                     }
                 }
                 if takesCMYK {
@@ -226,8 +226,8 @@ struct ExportAsSheet: View {
                             // CMYK goes through View › CMYK › Profile's profile, named under the settings; a printer's own
                             // can be loaded here too.
                             if cmyk {
-                                Button("Load Profile…") { loadProfile() }
-                                    .help("Use a CMYK ICC profile, such as the one your printer gave you")
+                                Button("Load Profile…".localized) { loadProfile() }
+                                    .help("Use a CMYK ICC profile, such as the one your printer gave you".localized)
                             }
                         }
                     }
@@ -272,7 +272,7 @@ struct ExportAsSheet: View {
                     GridRow(alignment: .center) {
                         Text("Background")
                         DialogColorSwatch(title: "Export Background", color: format == .gif ? gifMatte : matte, session: session)
-                            .help("Color that fills transparent areas")
+                            .help("Color that fills transparent areas".localized)
                     }
                 }
             }
@@ -297,11 +297,11 @@ struct ExportAsSheet: View {
                     Text(format == .gif ? gifProgress.map { "Encoding frame \(min($0.completed + 1, $0.total)) of \($0.total)…" } ?? "Updating…" : "Updating…")
                         .foregroundStyle(.secondary).monospacedDigit()
                 }
-                Button("Cancel") {
+                Button("Cancel".localized) {
                     if let movieJob { return movieJob.cancel() }
                     DialogColorSwatch.closePicker(session); finish(nil)
                 }.configuredNativeShortcut(.escape)
-                Button("Export…") {
+                Button("Export…".localized) {
                     DialogColorSwatch.closePicker(session)
                     if format == .jpeg || format == .webp { UserDefaults.standard.set(options.quality, forKey: Self.qualityKey) }
                     if format == .channelPack, let snapshot { Self.channelChoices[snapshot.manifest.documentID] = channels }
@@ -465,17 +465,17 @@ struct ExportAsSheet: View {
     /// the line under the settings.
     private var colorMenu: some View {
         Menu(cmyk ? "CMYK" : "RGB") {
-            Toggle("RGB", isOn: Binding(get: { !cmyk }, set: { if $0 { cmyk = false } }))
-            Toggle("CMYK", isOn: Binding(get: { cmyk }, set: { if $0 { cmyk = true } }))
+            Toggle("RGB".localized, isOn: Binding(get: { !cmyk }, set: { if $0 { cmyk = false } }))
+            Toggle("CMYK".localized, isOn: Binding(get: { cmyk }, set: { if $0 { cmyk = true } }))
         }
         .menuStyle(.button).buttonStyle(.bordered).fixedSize()
-        .help("CMYK writes a printer's inks through the profile in View › CMYK › Profile")
+        .help("CMYK writes a printer's inks through the profile in View › CMYK › Profile".localized)
     }
 
     private func loadProfile() {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [UTType(filenameExtension: "icc") ?? .data, UTType(filenameExtension: "icm") ?? .data]
-        panel.message = "Choose a CMYK ICC profile, such as the one your printer gave you"
+        panel.message = "Choose a CMYK ICC profile, such as the one your printer gave you".localized
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do { session.proofProfile = try CMYK.load(url) }
         catch { self.error = error.localizedDescription }
@@ -487,7 +487,7 @@ struct ExportAsSheet: View {
         let others = formats.filter { $0 != .png && $0 != .jpeg }
         let chosen = others.contains(format)
         let menu = Menu {
-            Picker("More formats", selection: $format) {
+            Picker("More formats".localized, selection: $format) {
                 ForEach(others, id: \.self) { Text($0.rawValue).tag($0) }
             }
             .pickerStyle(.inline).labelsHidden()
